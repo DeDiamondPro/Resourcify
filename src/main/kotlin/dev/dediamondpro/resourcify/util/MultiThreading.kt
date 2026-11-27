@@ -19,12 +19,14 @@ package dev.dediamondpro.resourcify.util
 
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.function.Supplier
 
 /**
  * Helper class to help with multithreading, required to make sure the classloader is correct on modern forge
  */
 object MultiThreading {
+    private val threadCounter = AtomicInteger()
     private val pool = Executors.newCachedThreadPool(this::createThread)
 
     fun <U> supplyAsync(supplier: Supplier<U>): CompletableFuture<U> {
@@ -37,6 +39,8 @@ object MultiThreading {
 
     private fun createThread(r: Runnable): Thread {
         val thread = Executors.defaultThreadFactory().newThread(r)
+        thread.isDaemon = true
+        thread.name = "Resourcify-Worker-${threadCounter.getAndIncrement()}"
         thread.contextClassLoader = Thread.currentThread().contextClassLoader
         return thread
     }
