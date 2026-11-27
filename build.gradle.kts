@@ -173,7 +173,7 @@ val universalVersion = VersionDefinition(
     default = mcPlatform.versionString
 ).let {
     VersionDefinition(
-        default = "${it.get(mcPlatform)}-${mcPlatform.loaderString}:538"
+        default = "${it.get(mcPlatform)}-${mcPlatform.loaderString}:551"
     )
 }
 
