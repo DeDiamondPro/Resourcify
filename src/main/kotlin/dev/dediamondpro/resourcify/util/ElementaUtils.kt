@@ -33,6 +33,7 @@ import dev.dediamondpro.resourcify.elements.image.IUIImage
 import dev.dediamondpro.resourcify.elements.image.UIAnimatedImage
 import dev.dediamondpro.resourcify.elements.image.UIImageWrapper
 import dev.dediamondpro.resourcify.elements.markdown.ExpandableMarkdownElement
+import dev.dediamondpro.resourcify.elements.markdown.MarkdownErrorElement
 import dev.dediamondpro.resourcify.elements.markdown.ResourcifyMarkdownImageElement
 import dev.dediamondpro.resourcify.elements.markdown.SummaryElement
 import dev.dediamondpro.resourcify.gui.data.Colors
@@ -171,6 +172,7 @@ fun markdown(
 object ElementaUtils {
     val defaultMineMarkCore: MineMarkCore<MarkdownStyle, ElementaExtractor> =
         MineMarkCore.builder<MarkdownStyle, ElementaExtractor>()
+            .setErrorResponseFactory(::MarkdownErrorElement)
             .addExtension(StrikethroughExtension.create())
             .addExtension(TablesExtension.create())
             //.addElementaExtensions()
