@@ -1,6 +1,6 @@
 /*
  * This file is part of Resourcify
- * Copyright (C) 2024 DeDiamondPro
+ * Copyright (C) 2024-2026 DeDiamondPro
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
@@ -32,8 +32,15 @@ object ConfirmingBrowserProvider : BrowserProvider {
         var actualUrl = url
         // CurseForge uses a redirect link that needs to be decoded
         if (actualUrl.startsWith("/linkout?remoteUrl=")) {
-            actualUrl =
+            actualUrl = try {
                 URLDecoder.decode(URLDecoder.decode(actualUrl.removePrefix("/linkout?remoteUrl="), "UTF-8"), "UTF-8")
+            } catch (_: IllegalArgumentException) {
+                return
+            }
+        }
+        actualUrl = actualUrl.toWebURIOrNull()?.toString() ?: run {
+            Constants.LOGGER.warn("Not opening link \"$actualUrl\" as it is not a http(s) link")
+            return
         }
 
         val screen = UScreen.currentScreen

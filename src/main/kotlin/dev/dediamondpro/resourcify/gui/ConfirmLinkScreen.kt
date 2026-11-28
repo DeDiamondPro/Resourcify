@@ -17,8 +17,8 @@
 
 package dev.dediamondpro.resourcify.gui
 
+import dev.dediamondpro.resourcify.util.openUrlInBrowser
 import dev.dediamondpro.resourcify.util.toURI
-import gg.essential.universal.UDesktop
 import gg.essential.universal.UKeyboard
 import gg.essential.universal.UScreen
 import net.minecraft.client.gui.screens.ConfirmLinkScreen
@@ -30,7 +30,7 @@ import net.minecraft.client.input.KeyEvent
 
 class ConfirmLinkScreen(private val url: String, private val previousScreen: Screen?, trusted: Boolean = false) :
     ConfirmLinkScreen({ result ->
-        if (result) UDesktop.browse(url.toURI())
+        if (result) openUrlInBrowser(url)
         UScreen.displayScreen(previousScreen)
     }, url /*?if >=26.3 { */ .toURI() /*?}*/, trusted) {
 

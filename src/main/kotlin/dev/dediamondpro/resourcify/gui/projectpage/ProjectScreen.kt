@@ -1,6 +1,6 @@
 /*
  * This file is part of Resourcify
- * Copyright (C) 2023-2025 DeDiamondPro
+ * Copyright (C) 2023-2026 DeDiamondPro
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
@@ -41,7 +41,6 @@ import gg.essential.elementa.constraints.*
 import gg.essential.elementa.dsl.*
 import gg.essential.elementa.font.DefaultFonts
 import gg.essential.universal.ChatColor
-import gg.essential.universal.UDesktop
 import java.awt.Color
 import java.io.File
 import java.util.concurrent.CompletableFuture
@@ -200,7 +199,7 @@ class ProjectScreen(
             height = 19.pixels()
         }.onMouseClick {
             if (it.mouseButton != 0) return@onMouseClick
-            UDesktop.browse(project.getBrowserUrl().toURI())
+            openUrlInBrowser(project.getBrowserUrl().toURI())
         } childOf navigationBox
         TextIcon(
             "${ChatColor.BOLD}${service.getName().localize()}",

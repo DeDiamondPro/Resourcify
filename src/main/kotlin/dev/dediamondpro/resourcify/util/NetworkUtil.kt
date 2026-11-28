@@ -19,6 +19,7 @@ package dev.dediamondpro.resourcify.util
 
 import dev.dediamondpro.resourcify.Constants
 import dev.dediamondpro.resourcify.platform.Platform
+import gg.essential.universal.UDesktop
 import gg.essential.universal.UMinecraft
 import java.io.InputStream
 import java.net.URI
@@ -279,4 +280,37 @@ fun String.toURIOrNull(): URI? = try {
     this.toURI()
 } catch (_: Exception) {
     null
+}
+
+fun URI.isBrowserSafe(): Boolean {
+    val scheme = this.scheme?.lowercase() ?: return false
+    if (scheme != "http" && scheme != "https") return false
+    if (this.rawAuthority.isNullOrBlank()) return false
+    return true
+}
+
+/**
+ * Parses this string as a link that is safe to give to the system browser, or returns null. Only accepts http(s)
+ */
+fun String.toWebURIOrNull(): URI? {
+    val uri = this.trim { it <= ' ' }.toURIOrNull() ?: return null
+    if (!uri.isBrowserSafe()) return null
+    return uri
+}
+
+fun openUrlInBrowser(url: String): Boolean {
+    val uri = url.toWebURIOrNull()
+    if (uri == null) {
+        Constants.LOGGER.warn("Not opening link \"$url\" as it is not a http(s) link")
+        return false
+    }
+    return UDesktop.browse(uri)
+}
+
+fun openUrlInBrowser(uri: URI): Boolean {
+    if (!uri.isBrowserSafe()) {
+        Constants.LOGGER.warn("Not opening link \"$uri\" as it is not a http(s) link")
+        return false
+    }
+    return UDesktop.browse(uri)
 }

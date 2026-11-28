@@ -287,7 +287,7 @@ class BrowseScreen(
                     if (it.mouseButton != 0 || adLoadedTime == -1L || adLoadedTime + 500 > UMinecraft.getTime()) {
                         return@onMouseClick
                     }
-                    UDesktop.browse(ad.getUrl().toURI())
+                    openUrlInBrowser(ad.getUrl())
                 }
                 headerBox.constrain {
                     y = SiblingConstraint(padding = 4f)
