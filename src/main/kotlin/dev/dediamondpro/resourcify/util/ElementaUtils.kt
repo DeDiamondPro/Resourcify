@@ -44,13 +44,17 @@ import dev.dediamondpro.resourcify.util.image.ImageURLUtils
 import dev.dediamondpro.resourcify.util.image.isPixelArt
 import gg.essential.elementa.UIComponent
 import gg.essential.elementa.components.UIImage
+import gg.essential.elementa.components.image.DefaultFailureImage
+import gg.essential.elementa.components.image.ImageProvider
 import gg.essential.elementa.renderer.ElementaExtractor
 import gg.essential.universal.UResolution
 import org.commonmark.ext.gfm.strikethrough.StrikethroughExtension
 import org.commonmark.ext.gfm.tables.TablesExtension
+import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
 import java.net.URI
 import java.util.*
+import java.util.concurrent.CompletableFuture
 import javax.imageio.ImageIO
 
 fun UIImage.Companion.ofURLCustom(
@@ -78,20 +82,11 @@ fun UIImage.Companion.ofURLCustom(
     } else {
         UIImageWrapper(
             ImageCache.getOrPut(transformedUri, {
-                val future = supplyAsync { ImageIO.read(transformedUri.toURL().getImageInputStream()) }
-                UIImage(
-                    future,
-                    loadingImage = if (loadingImage) ElementaUtils.elementaLoadingImage else EmptyImage
-                ).apply {
-                    future.thenAccept {
-                        if (it.isPixelArt()) {
-                            textureMinFilter = UIImage.TextureScalingMode.NEAREST
-                            textureMagFilter = UIImage.TextureScalingMode.NEAREST
-                        } else {
-                            textureMinFilter = UIImage.TextureScalingMode.LINEAR
-                            textureMagFilter = UIImage.TextureScalingMode.LINEAR
-                        }
-                    }
+                UIImage.ofAsync(
+                    loadingImage = if (loadingImage) ElementaUtils.elementaLoadingImage else EmptyImage,
+                    detectPixelArt = true,
+                ) {
+                    ImageIO.read(transformedUri.toURL().getImageInputStream())
                 }
             })
         )
@@ -113,18 +108,53 @@ fun UIImage.Companion.ofBase64(
     minFilter: UIImage.TextureScalingMode = UIImage.TextureScalingMode.LINEAR,
     magFilter: UIImage.TextureScalingMode = UIImage.TextureScalingMode.LINEAR,
 ): UIImage {
-    val imageFuture = if (loadSync) {
-        supply { ImageIO.read(ByteArrayInputStream(Base64.getDecoder().decode(base64Image))) }
+    val loadingProvider = if (loadingImage) ElementaUtils.elementaLoadingImage else EmptyImage
+    val image = if (loadSync) {
+        UIImage(
+            supply { ImageIO.read(ByteArrayInputStream(Base64.getDecoder().decode(base64Image))) },
+            loadingImage = loadingProvider
+        )
     } else {
-        supplyAsync { ImageIO.read(ByteArrayInputStream(Base64.getDecoder().decode(base64Image))) }
+        UIImage.ofAsync(loadingImage = loadingProvider) {
+            ImageIO.read(ByteArrayInputStream(Base64.getDecoder().decode(base64Image)))
+        }
     }
-    val image = UIImage(
-        imageFuture,
-        loadingImage = if (loadingImage) ElementaUtils.elementaLoadingImage else EmptyImage
-    )
 
     image.textureMinFilter = minFilter
     image.textureMagFilter = magFilter
+    return image
+}
+
+/**
+ * Creates a [UIImage] loaded entirely off the render thread.
+ *
+ * [UIImage] converts the [BufferedImage] to a [com.mojang.blaze3d.platform.NativeImage] (which is slow)
+ * in a callback on its future. That callback runs on the thread that did the original future. So to make sure
+ * this always happens off the render thread, we will always accept the future on a worker thread.
+ * Uploading to GPU is still done on the render thread
+ */
+fun UIImage.Companion.ofAsync(
+    loadingImage: ImageProvider = EmptyImage,
+    failureImage: ImageProvider = DefaultFailureImage,
+    detectPixelArt: Boolean = false,
+    supplier: () -> BufferedImage,
+): UIImage {
+    val future = CompletableFuture<BufferedImage>()
+    val image = UIImage(future, loadingImage, failureImage)
+    runAsync {
+        try {
+            val bufferedImage = supplier()
+            if (detectPixelArt) {
+                val mode = if (bufferedImage.isPixelArt()) UIImage.TextureScalingMode.NEAREST
+                else UIImage.TextureScalingMode.LINEAR
+                image.textureMinFilter = mode
+                image.textureMagFilter = mode
+            }
+            future.complete(bufferedImage)
+        } catch (t: Throwable) {
+            future.completeExceptionally(t)
+        }
+    }
     return image
 }
 

@@ -20,7 +20,7 @@ package dev.dediamondpro.resourcify.elements.image
 import dev.dediamondpro.resourcify.config.Config
 import dev.dediamondpro.resourcify.util.image.EmptyImage
 import dev.dediamondpro.resourcify.util.image.isPixelArt
-import dev.dediamondpro.resourcify.util.supply
+import dev.dediamondpro.resourcify.util.ofAsync
 import gg.essential.elementa.components.UIImage
 import gg.essential.elementa.components.Window
 import gg.essential.elementa.components.image.DefaultFailureImage
@@ -49,6 +49,8 @@ class UIAnimatedImage(
 ) : IUIImage() {
     data class Frame(private var image: BufferedImage?, val frameTime: Int, private val pixelArt: Boolean) {
         private var uiImage: UIImage? = null
+        val width = image?.width?.toFloat() ?: 1f
+        val height = image?.height?.toFloat() ?: 1f
 
         fun get(): UIImage? {
             commitIfNeed()
@@ -59,29 +61,21 @@ class UIAnimatedImage(
             return get()?.let { if (it.isLoaded) it else null }
         }
 
-        fun getWidth(): Float {
-            return image?.width?.toFloat() ?: uiImage?.imageWidth ?: 1f
-        }
-
-        fun getHeight(): Float {
-            return image?.height?.toFloat() ?: uiImage?.imageHeight ?: 1f
-        }
-
         private fun commitIfNeed(forceCommit: Boolean = false) {
             if (uiImage != null || !allowedToCommit() && !forceCommit) {
                 return
             }
 
-            uiImage = UIImage(supply { image ?: error("No image provided!") }, loadingImage = EmptyImage)
-            // Apply scaling mode
-            if (pixelArt) {
-                uiImage!!.textureMinFilter = UIImage.TextureScalingMode.NEAREST
-                uiImage!!.textureMagFilter = UIImage.TextureScalingMode.NEAREST
-            } else {
-                uiImage!!.textureMinFilter = UIImage.TextureScalingMode.LINEAR
-                uiImage!!.textureMagFilter = UIImage.TextureScalingMode.LINEAR
+            val bufferedImage = image
+            val newImage = UIImage.ofAsync(loadingImage = EmptyImage) {
+                bufferedImage ?: error("No image provided!")
             }
-            image = null // Let the buffered image be garbage collected
+            // Apply scaling mode
+            val mode = if (pixelArt) UIImage.TextureScalingMode.NEAREST else UIImage.TextureScalingMode.LINEAR
+            newImage.textureMinFilter = mode
+            newImage.textureMagFilter = mode
+            uiImage = newImage
+            image = null // Let the buffered image be garbage collected once converted
         }
 
         companion object {
@@ -119,8 +113,8 @@ class UIAnimatedImage(
         }.thenAccept {
             frames = it
             it?.firstOrNull()?.let { frame ->
-                imageWidth = frame.getWidth()
-                imageHeight = frame.getHeight()
+                imageWidth = frame.width
+                imageHeight = frame.height
             }
         }
     }
