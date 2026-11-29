@@ -79,6 +79,7 @@ val shadeModImplementation: Configuration by configurations.creating {
 
 // Version definitions
 val mcVersion = VersionDefinition( // Used for pre releases and release candidates
+    "26.4" to "26.4-pre-2",
     default = mcPlatform.versionString
 )
 val compatibleMcVersion = VersionDefinition(
@@ -94,12 +95,14 @@ val compatibleMcVersion = VersionDefinition(
     "26.1.2" to VersionRange("26.1", "26.1.2", exclusiveUpperBound = "26.2", name = "26.1"),
     "26.2" to VersionRange("26.2", "26.2", exclusiveUpperBound = "26.3", name = "26.2"),
     "26.3" to VersionRange("26.3", "26.3", exclusiveUpperBound = "26.4", name = "26.3", allowReleaseCandidate = true),
+    "26.4" to VersionRange("26.4", "26.4", exclusiveUpperBound = "26.5", name = "26.4", allowPreRelease = true),
 )
 val javaVersion = VersionDefinition(
     "1.20.1" to "17",
     "26.1.2" to "25",
     "26.2" to "25",
     "26.3" to "25",
+    "26.4" to "25",
     default = "21",
 )
 val parchmentVersion = VersionDefinition(
@@ -120,6 +123,7 @@ val fabricApiVersion = VersionDefinition(
     "26.1.2" to "0.150.0+26.1.2",
     "26.2" to "0.152.1+26.2",
     "26.3" to "0.160.3+26.3",
+    "26.4" to "0.167.1+26.4",
 )
 val modMenuVersion = VersionDefinition(
     "1.20.1" to "7.2.2",
@@ -132,6 +136,7 @@ val modMenuVersion = VersionDefinition(
     "26.1.2" to "18.0.1",
     "26.2" to "20.0.2",
     "26.3" to "21.0.0-beta.1",
+    "26.4" to "22.0.0-alpha.7",
 )
 val neoForgeVersion = VersionDefinition(
     "1.21.1" to "21.1.95",
@@ -192,7 +197,7 @@ dependencies {
 
     if (mcPlatform.isFabric) {
         val modImpl = if (mcPlatform.isObfuscated) "modImplementation" else "implementation"
-        add(modImpl, "net.fabricmc:fabric-loader:0.18.4")
+        add(modImpl, "net.fabricmc:fabric-loader:0.20.1")
         add(modImpl, "net.fabricmc:fabric-language-kotlin:${libs.versions.fabric.language.kotlin.get()}")
         add(modImpl, "net.fabricmc.fabric-api:fabric-api:${fabricApiVersion.get(mcPlatform)}")
         add(modImpl, "com.terraformersmc:modmenu:${modMenuVersion.get(mcPlatform)}")

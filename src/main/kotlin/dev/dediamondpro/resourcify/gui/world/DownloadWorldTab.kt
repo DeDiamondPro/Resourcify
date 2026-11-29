@@ -34,9 +34,11 @@ import net.minecraft.client.gui.layouts.LinearLayout
 //?}
 
 class DownloadWorldTab : Tab {
-    override fun getTabTitle(): Component {
-        return Component.translatable("resourcify.world.download")
+    //? if <26.4 {
+    /*override fun getTabTitle(): Component {
+        return TITLE
     }
+    *///?}
 
     //? if >= 1.21.6 {
     override fun getTabExtraNarration(): Component {
@@ -60,5 +62,10 @@ class DownloadWorldTab : Tab {
 
     fun onClick() {
         UScreen.displayScreen(BrowseScreen(ProjectType.WORLD, Platform.getFileInGameDir("saves")))
+    }
+
+    companion object {
+        @JvmField
+        val TITLE: Component = Component.translatable("resourcify.world.download")
     }
 }

@@ -28,8 +28,10 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 /*import net.minecraft.client.gui.GuiGraphics
 *///?}
 
-//? if >= 1.21.6
-import net.minecraft.client.renderer.RenderPipelines
+//? if >= 26.4 {
+import net.minecraft.client.gui.GuiPipeline
+//?} else if >= 1.21.6
+//import net.minecraft.client.renderer.RenderPipelines
 
 //? if <1.21.11 {
 /*import net.minecraft.resources.ResourceLocation
@@ -78,12 +80,21 @@ class ImageButton(
     //? if >=26.1 {
     override fun extractContents(
         graphics: GuiGraphicsExtractor,
-        mouseX: Int,
+        //?if <26.4 {
+        /*mouseX: Int,
         mouseY: Int,
         a: Float
+        *///?}
     ) {
         this.extractDefaultSprite(graphics)
-        graphics.blit(RenderPipelines.GUI_TEXTURED, image, x + 2, y + 2, 0f, 0f, width - 4, height - 4, 16, 16)
+        graphics.blit(
+            /*? if <26.4 {*/ /*RenderPipelines.GUI_TEXTURED *//*?} else {*/ GuiPipeline.TEXTURED /*?}*/,
+            image,
+            x + 2, y + 2,
+            0f, 0f,
+            width - 4, height - 4,
+            16, 16
+        )
     }
     //?}
 }

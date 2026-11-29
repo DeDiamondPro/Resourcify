@@ -28,8 +28,8 @@ class ModMenuIntegration : ModMenuApi {
         return SettingsFactory
     }
 
-    object SettingsFactory : ConfigScreenFactory<Screen?> {
-        override fun create(parent: Screen?): Screen = SettingsPage()
+    object SettingsFactory : ConfigScreenFactory<Screen> {
+        override fun create(parent: Screen): Screen = SettingsPage()
     }
 }
 

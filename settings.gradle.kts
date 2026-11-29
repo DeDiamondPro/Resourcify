@@ -55,6 +55,7 @@ val platforms = listOf(
     "26.2-fabric",
     "26.3-neoforge",
     "26.3-fabric",
+    "26.4-fabric",
 )
 
 stonecutter {
@@ -64,7 +65,7 @@ stonecutter {
         for (version in platforms) {
             version(version, version.split('-')[0])
         }
-        vcsVersion = "26.3-fabric"
+        vcsVersion = "26.4-fabric"
     }
 }
 
