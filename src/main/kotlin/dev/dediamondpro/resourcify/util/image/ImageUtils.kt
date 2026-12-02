@@ -18,6 +18,25 @@
 package dev.dediamondpro.resourcify.util.image
 
 import java.awt.image.BufferedImage
+import java.io.InputStream
+import javax.imageio.ImageIO
+
+fun readImageWithEarlyDimensions(stream: InputStream, onDimensions: (width: Int, height: Int) -> Unit): BufferedImage? {
+    stream.use {
+        ImageIO.createImageInputStream(it).use { iis ->
+            val readers = ImageIO.getImageReaders(iis)
+            if (!readers.hasNext()) return null
+            val reader = readers.next()
+            try {
+                reader.setInput(iis, true, true)
+                onDimensions(reader.getWidth(0), reader.getHeight(0))
+                return reader.read(0)
+            } finally {
+                reader.dispose()
+            }
+        }
+    }
+}
 
 /**
  * Function to try to infer if an image is pixel art, used to chose scaling option

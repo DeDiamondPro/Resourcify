@@ -178,7 +178,7 @@ val universalVersion = VersionDefinition(
     default = mcPlatform.versionString
 ).let {
     VersionDefinition(
-        default = "${it.get(mcPlatform)}-${mcPlatform.loaderString}:551-DIAMOND-texopt"
+        default = "${it.get(mcPlatform)}-${mcPlatform.loaderString}:555"
     )
 }
 

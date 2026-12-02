@@ -27,7 +27,6 @@ import dev.dediamondpro.resourcify.util.supply
 import dev.dediamondpro.resourcify.util.toURI
 import gg.essential.elementa.components.UIImage
 import java.util.function.Consumer
-import javax.imageio.ImageIO
 
 object CachingImageProvider : ImageProvider<IUIImage> {
     override fun getImage(
@@ -38,18 +37,30 @@ object CachingImageProvider : ImageProvider<IUIImage> {
         runAsync {
             val transformedUri = ImageURLUtils.getTransformedImageUrl(src.toURI())
             if (UIAnimatedImage.supportsExtension(ImageURLUtils.getExtension(transformedUri))) {
+                var dimensionsSent = false
                 val frames = AnimatedImageCache.getOrPut(transformedUri) {
                     UIAnimatedImage.provideFrames(
                         transformedUri.toURL().getImageInputStream() ?: error("Failed to setup connection")
-                    )
+                    ) { width, height ->
+                        dimensionCallback.accept(ImageProvider.Dimension(width.toFloat(), height.toFloat()))
+                        dimensionsSent = true
+                    }
                 }
                 val image = UIAnimatedImage(supply { frames }, loadingImage = EmptyImage)
-                dimensionCallback.accept(ImageProvider.Dimension(image.imageWidth, image.imageHeight))
+                if (!dimensionsSent) {
+                    dimensionCallback.accept(ImageProvider.Dimension(image.imageWidth, image.imageHeight))
+                }
                 imageCallback.accept(image)
             } else {
+                var dimensionsSent = false
                 val image = UIImageWrapper(
                     ImageCache.getOrPut(transformedUri, {
-                        val image = ImageIO.read(transformedUri.toURL().getImageInputStream())
+                        val image = readImageWithEarlyDimensions(
+                            transformedUri.toURL().getImageInputStream() ?: error("Failed to setup connection")
+                        ) { width, height ->
+                            dimensionCallback.accept(ImageProvider.Dimension(width.toFloat(), height.toFloat()))
+                            dimensionsSent = true
+                        } ?: error("Unsupported image format")
                          UIImage(
                             supply { image },
                             loadingImage = EmptyImage
@@ -64,7 +75,9 @@ object CachingImageProvider : ImageProvider<IUIImage> {
                          }
                     })
                 )
-                dimensionCallback.accept(ImageProvider.Dimension(image.imageWidth, image.imageHeight))
+                if (!dimensionsSent) {
+                    dimensionCallback.accept(ImageProvider.Dimension(image.imageWidth, image.imageHeight))
+                }
                 imageCallback.accept(image)
             }
         }

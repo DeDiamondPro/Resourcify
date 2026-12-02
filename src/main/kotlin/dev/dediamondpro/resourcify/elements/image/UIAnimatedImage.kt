@@ -181,7 +181,7 @@ class UIAnimatedImage(
             return extension == "gif" && !Config.instance.gifsDisabled
         }
 
-        fun provideFrames(stream: InputStream): List<Frame> {
+        fun provideFrames(stream: InputStream, onDimensions: ((width: Int, height: Int) -> Unit)? = null): List<Frame> {
             val reader = getGifReader(ImageIO.createImageInputStream(stream))
 
             val frames = mutableListOf<Frame>()
@@ -196,6 +196,7 @@ class UIAnimatedImage(
                     node.attributes.getNamedItem("logicalScreenWidth")?.let { width = it.nodeValue.toInt() }
                     node.attributes.getNamedItem("logicalScreenHeight")?.let { height = it.nodeValue.toInt() }
                 }
+                onDimensions?.invoke(width, height)
 
                 // Limit the frame count to prevent loading huge images into vram
                 // Max frame count => 100MB worth of data
