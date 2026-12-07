@@ -84,7 +84,7 @@ class UIAnimatedImage(
             private fun allowedToCommit(): Boolean {
                 // Commit a max of 1 GIF frames per rendered frame to prevent performance issues
                 val value = commitCounter.getAndIncrement()
-                val allowed = value < 1
+                val allowed = value < 3
                 if (value == 0) {
                     Window.enqueueRenderOperation {
                         // Next frame reset the count
