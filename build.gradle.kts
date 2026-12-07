@@ -79,7 +79,7 @@ val shadeModImplementation: Configuration by configurations.creating {
 
 // Version definitions
 val mcVersion = VersionDefinition( // Used for pre releases and release candidates
-    "26.4" to "26.4-pre-2",
+    "26.4" to "26.4-rc-1",
     default = mcPlatform.versionString
 )
 val compatibleMcVersion = VersionDefinition(
@@ -94,8 +94,8 @@ val compatibleMcVersion = VersionDefinition(
     "1.21.11" to VersionRange("1.21.11", "1.21.11", name = "1.21.11"),
     "26.1.2" to VersionRange("26.1", "26.1.2", exclusiveUpperBound = "26.2", name = "26.1"),
     "26.2" to VersionRange("26.2", "26.2", exclusiveUpperBound = "26.3", name = "26.2"),
-    "26.3" to VersionRange("26.3", "26.3", exclusiveUpperBound = "26.4", name = "26.3", allowReleaseCandidate = true),
-    "26.4" to VersionRange("26.4", "26.4", exclusiveUpperBound = "26.5", name = "26.4", allowPreRelease = true),
+    "26.3" to VersionRange("26.3", "26.3", exclusiveUpperBound = "26.4", name = "26.3"),
+    "26.4" to VersionRange("26.4", "26.4", exclusiveUpperBound = "26.5", name = "26.4", allowReleaseCandidate = true),
 )
 val javaVersion = VersionDefinition(
     "1.20.1" to "17",
@@ -123,7 +123,7 @@ val fabricApiVersion = VersionDefinition(
     "26.1.2" to "0.150.0+26.1.2",
     "26.2" to "0.152.1+26.2",
     "26.3" to "0.160.3+26.3",
-    "26.4" to "0.167.1+26.4",
+    "26.4" to "0.169.2+26.4",
 )
 val modMenuVersion = VersionDefinition(
     "1.20.1" to "7.2.2",
