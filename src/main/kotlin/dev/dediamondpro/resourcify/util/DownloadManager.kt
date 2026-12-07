@@ -26,6 +26,8 @@ import org.apache.commons.compress.archivers.zip.ZipFile
 import java.io.File
 import java.net.URI
 import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.util.Stack
 import java.util.concurrent.CompletableFuture
@@ -129,6 +131,17 @@ object DownloadManager {
     }
 
     fun extractWorldZip(zipFile: File, dest: File) {
+        val destExisted = dest.exists()
+        try {
+            unzipWorld(zipFile, dest)
+        } catch (e: Exception) {
+            // Don't keep a partially extracted world
+            if (!destExisted) deleteRecursively(dest.toPath())
+            throw e
+        }
+    }
+
+    private fun unzipWorld(zipFile: File, dest: File) {
         // If all content is actually inside another folder inside the zip file, try to find this folder
         // We do this by checking if there is only one folder at the root, and then take this folder
         dest.mkdirs()
@@ -148,7 +161,7 @@ object DownloadManager {
 
                 val fileName = entry.name.substringAfterLast("/")
                 if (fileName == "level.dat") {
-                    prefixToRemove = entry.name.substringBeforeLast("/")
+                    prefixToRemove = entry.name.substringBeforeLast("/", "")
                     if (prefixToRemove.isEmpty()) {
                         prefixToRemove = null
                     } else {
@@ -158,7 +171,9 @@ object DownloadManager {
                 }
             }
 
-            // Extracting pass
+            // Validation pass
+            val targetDir = dest.toPath().toAbsolutePath().normalize()
+            val resolvedEntries = mutableListOf<Pair<ZipArchiveEntry, Path>>()
             while (entriesToExtract.isNotEmpty() || entries.hasMoreElements()) {
                 val entry = if (entriesToExtract.isNotEmpty()) entriesToExtract.pop() else entries.nextElement()
 
@@ -167,28 +182,41 @@ object DownloadManager {
                     continue
                 }
 
-                val entryFile = resolvePath(entry, dest, prefixToRemove)
+                resolvedEntries.add(entry to resolvePath(entry, targetDir, prefixToRemove))
+            }
+
+            // Extracting pass
+            for ((entry, entryFile) in resolvedEntries) {
                 if (entry.isDirectory) {
-                    entryFile.mkdirs()
+                    Files.createDirectories(entryFile)
                     continue
                 } else {
-                    entryFile.parentFile.mkdirs()
+                    Files.createDirectories(entryFile.parent)
                 }
 
                 zip.getInputStream(entry).use {
-                    Files.copy(it, entryFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                    Files.copy(it, entryFile, StandardCopyOption.REPLACE_EXISTING)
                 }
             }
         }
     }
 
-    private fun resolvePath(entry: ZipArchiveEntry, targetDir: File, prefix: String?): File {
-        val entryName = entry.name.let { if (prefix != null) it.removePrefix(prefix) else it }
+    private fun resolvePath(entry: ZipArchiveEntry, targetDir: Path, prefix: String?): Path {
+        val entryName = entry.name.let { if (prefix != null) it.removePrefix(prefix) else it }.replace('\\', '/')
         val destination = targetDir.resolve(entryName).normalize()
-        if (!destination.absolutePath.startsWith(targetDir.normalize().absolutePath)) {
+        if (!destination.startsWith(targetDir) || (destination == targetDir && !entry.isDirectory)) {
             error("Bad zip entry, ${entry.name} is not in correct directory.")
         }
         return destination
+    }
+
+    private fun deleteRecursively(path: Path) {
+        if (!Files.exists(path, LinkOption.NOFOLLOW_LINKS)) return
+        try {
+            Files.walk(path).use { paths -> paths.sorted(Comparator.reverseOrder()).forEach(Files::delete) }
+        } catch (e: Exception) {
+            Constants.LOGGER.error("Failed to clean up '$path'", e)
+        }
     }
 }
 
