@@ -4,7 +4,7 @@ Please make sure to report any bugs and/or visual anomalies
 on [Resourcify's GitHub](https://github.com/DeDiamondPro/Resourcify/issues) or in
 the [Discord](https://dediamondpro.dev/discord).
 
-- Ported to 26.4 Fabric
+- Ported to 26.4 Fabric and NeoForge
 - Updated MineMark:
     - Fixed a crash in case of invalid HTML tables ([#116](https://github.com/DeDiamondPro/Resourcify/issues/116))
     - Errors while rendering Markdown will now display the error instead of crashing the game

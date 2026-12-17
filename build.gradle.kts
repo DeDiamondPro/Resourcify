@@ -79,7 +79,6 @@ val shadeModImplementation: Configuration by configurations.creating {
 
 // Version definitions
 val mcVersion = VersionDefinition( // Used for pre releases and release candidates
-    "26.4" to "26.4-rc-1",
     default = mcPlatform.versionString
 )
 val compatibleMcVersion = VersionDefinition(
@@ -95,7 +94,7 @@ val compatibleMcVersion = VersionDefinition(
     "26.1.2" to VersionRange("26.1", "26.1.2", exclusiveUpperBound = "26.2", name = "26.1"),
     "26.2" to VersionRange("26.2", "26.2", exclusiveUpperBound = "26.3", name = "26.2"),
     "26.3" to VersionRange("26.3", "26.3", exclusiveUpperBound = "26.4", name = "26.3"),
-    "26.4" to VersionRange("26.4", "26.4", exclusiveUpperBound = "26.5", name = "26.4", allowReleaseCandidate = true),
+    "26.4" to VersionRange("26.4", "26.4.1", exclusiveUpperBound = "26.5", name = "26.4"),
 )
 val javaVersion = VersionDefinition(
     "1.20.1" to "17",
@@ -147,6 +146,7 @@ val neoForgeVersion = VersionDefinition(
     "26.1.2" to "26.1.2.73",
     "26.2" to "26.2.0.87",
     "26.3" to "26.3.0.97",
+    "26.4" to "26.4.0.34-beta",
 )
 val minimumNeoForgeVersion = VersionDefinition(
     // We need this version or higher on 1.21.4, on other versions we don't care
@@ -169,6 +169,7 @@ val kotlinForForgeVersion = VersionDefinition(
     "26.1.2" to "6.2.0",
     "26.2" to "6.3.0",
     "26.3" to "6.4.0",
+    "26.4" to "6.6.0",
 )
 val universalVersion = VersionDefinition(
     "1.21.1" to "1.21",
@@ -178,6 +179,8 @@ val universalVersion = VersionDefinition(
     default = mcPlatform.versionString
 ).let {
     VersionDefinition(
+        // No 26.4 build for neo yet, but fabric will work fine
+        "26.4-neoforge" to "26.4-fabric:555",
         default = "${it.get(mcPlatform)}-${mcPlatform.loaderString}:555"
     )
 }
